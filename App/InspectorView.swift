@@ -164,7 +164,6 @@ struct InspectorView: View {
             }
             .labelsHidden()
             Text(row.policy.help).font(.caption).foregroundStyle(.secondary)
-            TagsField(row: row)
             if let sync = row.lastSync { Text(sync.summary).font(.caption).foregroundStyle(.secondary) }
         }
     }
@@ -283,21 +282,6 @@ private struct CommitsSection: View {
                 }
             }
         }
-    }
-}
-
-private struct TagsField: View {
-    @Environment(Monitor.self) private var monitor
-    let row: RepoRow
-    @State private var text = ""
-
-    var body: some View {
-        TextField("Tags, separated by commas", text: $text)
-            .textFieldStyle(.roundedBorder)
-            .onSubmit { monitor.setTags(text.split(separator: ",").map(String.init), for: row.id) }
-            .onAppear { text = row.tags.joined(separator: ", ") }
-            .onChange(of: row.id) { text = row.tags.joined(separator: ", ") }
-            .onChange(of: row.tags) { text = row.tags.joined(separator: ", ") }
     }
 }
 

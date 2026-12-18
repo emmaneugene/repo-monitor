@@ -21,7 +21,6 @@ public struct RepoRow: Identifiable, Sendable {
     /// The absolute path.
     public let id: String
     public var policy: SyncPolicy
-    public var tags: [String]
     public var inspection: Inspection = .loading
     public var activity: Activity = .idle
     public var lastFetch: FetchRecord?

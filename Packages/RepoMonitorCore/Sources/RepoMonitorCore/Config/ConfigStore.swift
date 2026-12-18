@@ -26,13 +26,15 @@ public final class ConfigStore {
         self.directory = directory
     }
 
-    /// `~/Library/Application Support/repo-monitor`, or `REPO_MONITOR_SUPPORT_DIR` when set (used by tests).
-    public static func defaultDirectory(environment: [String: String] = ProcessInfo.processInfo.environment) -> URL {
+    /// `~/Library/Application Support/<folder>`, or `REPO_MONITOR_SUPPORT_DIR` when set (used by tests).
+    public static func defaultDirectory(
+        folder: String = "repo-monitor", environment: [String: String] = ProcessInfo.processInfo.environment
+    ) -> URL {
         if let override = environment["REPO_MONITOR_SUPPORT_DIR"], !override.isEmpty {
             return URL(fileURLWithPath: expandPath(override))
         }
         return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("repo-monitor")
+            .appendingPathComponent(folder)
     }
 
     /// A missing file is an empty configuration; any other read or parse failure is an error.

@@ -52,7 +52,6 @@ public struct AppSettings: Sendable, Codable, Equatable {
 public struct TrackedRepo: Sendable, Codable, Equatable {
     public var path: String
     public var policy = SyncPolicy.autoFetch
-    public var tags: [String] = []
 
     public init(path: String) { self.path = path }
 
@@ -60,7 +59,6 @@ public struct TrackedRepo: Sendable, Codable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         path = try c.decode(String.self, forKey: .path)
         policy = try c.decodeIfPresent(SyncPolicy.self, forKey: .policy) ?? .autoFetch
-        tags = try c.decodeIfPresent([String].self, forKey: .tags) ?? []
     }
 }
 

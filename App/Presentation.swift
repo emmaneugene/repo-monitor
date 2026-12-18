@@ -15,10 +15,15 @@ extension RepoRow {
 
     var upstreamLabel: String {
         switch workingTree?.upstream {
-        case .tracking(_, let counts)?: return aheadBehindLabel(counts) ?? "✓"
-        case .gone?: return "gone"
+        case .tracking(let ref, let counts)?: return "\(ref) \(aheadBehindLabel(counts) ?? "✓")"
+        case .gone(let ref)?: return "\(ref) gone"
         case .none?, nil: return snapshot == nil ? "" : "—"
         }
+    }
+
+    var workingTreeLabel: String {
+        guard workingTree != nil else { return "" }
+        return isDirty ? "dirty" : "clean"
     }
 
     var changesLabel: String {
@@ -49,6 +54,26 @@ extension RepoRow {
         }.joined(separator: "  ")
     }
 
+    /// One line per remote: how HEAD compares with its default branch, and any fetch failure.
+    var remotesHelp: String {
+        guard let snapshot else { return "" }
+        if snapshot.remotes.isEmpty { return "No remotes" }
+        return snapshot.remotes.map { remote in
+            var line: String
+            switch remote.defaultBranch {
+            case .unknown:
+                line = "\(remote.name): default branch unknown"
+            case .known(let comparison):
+                let branch = shortRef(comparison.ref)
+                line = comparison.head.map { "HEAD is \(aheadBehindPhrase($0)) \(branch)" } ?? "\(branch): nothing to compare"
+            }
+            if let failure = failedFetches.first(where: { $0.remote == remote.name }), case .failed(let problem) = failure.outcome {
+                line += " · last fetch failed: \(problem.kind.label)"
+            }
+            return line
+        }.joined(separator: "\n")
+    }
+
     var statusColor: Color {
         if hasError { return .red }
         if hasConflict || upstreamGone || hasWarning { return .orange }
@@ -70,6 +95,15 @@ extension RepoRow {
     }
 
     var lastFetchSortKey: Date { lastFetchAt ?? .distantPast }
+}
+
+func aheadBehindPhrase(_ counts: AheadBehind) -> String {
+    switch (counts.ahead, counts.behind) {
+    case (0, 0): "even with"
+    case (let ahead, 0): "\(ahead) ahead of"
+    case (0, let behind): "\(behind) behind"
+    case (let ahead, let behind): "\(ahead) ahead, \(behind) behind"
+    }
 }
 
 func aheadBehindLabel(_ counts: AheadBehind) -> String? {

@@ -26,7 +26,7 @@ struct MenuBarView: View {
 
     private var header: some View {
         HStack {
-            Text("Repo Monitor").font(.headline)
+            Text(AppIdentity.name).font(.headline)
             Spacer()
             Text(statusLine).font(.caption).foregroundStyle(.secondary)
         }
@@ -114,13 +114,13 @@ struct MenuBarView: View {
             .disabled(monitor.gitProblem != nil || monitor.rows.isEmpty)
             Spacer()
             Menu {
-                Button("Open Repo Monitor") { show(filter: navigation.filter, selection: navigation.selection) }
+                Button("Open \(AppIdentity.name)") { show(filter: navigation.filter, selection: navigation.selection) }
                 Button("Settings…") {
                     NSApp.activate(ignoringOtherApps: true)
                     openSettings()
                 }
                 Divider()
-                Button("Quit Repo Monitor") { NSApp.terminate(nil) }
+                Button("Quit \(AppIdentity.name)") { NSApp.terminate(nil) }
             } label: {
                 Image(systemName: "ellipsis.circle")
             }

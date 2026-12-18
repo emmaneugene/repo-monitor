@@ -33,9 +33,9 @@ struct MainWindow: View {
             Workspace.add(folders, to: monitor)
             return true
         }
-        .navigationTitle("Repo Monitor")
+        .navigationTitle(AppIdentity.name)
         .navigationSubtitle(visibleRows.count == monitor.rows.count ? (monitor.rows.count == 1 ? "1 repository" : "\(monitor.rows.count) repositories") : "\(visibleRows.count) of \(monitor.rows.count)")
-        .searchable(text: $search, placement: .toolbar, prompt: "Name, path, branch or tag")
+        .searchable(text: $search, placement: .toolbar, prompt: "Name, path or branch")
         .toolbar { toolbar }
         .inspector(isPresented: $showInspector) {
             Group {
@@ -53,10 +53,7 @@ struct MainWindow: View {
         let query = search.trimmingCharacters(in: .whitespaces).lowercased()
         return monitor.rows
             .filter { navigation.filter.matches($0) }
-            .filter { row in
-                query.isEmpty || row.id.lowercased().contains(query) || row.branchLabel.lowercased().contains(query)
-                    || row.tags.contains { $0.lowercased().contains(query) }
-            }
+            .filter { query.isEmpty || $0.id.lowercased().contains(query) || $0.branchLabel.lowercased().contains(query) }
             .sorted(using: sortOrder)
     }
 
@@ -93,12 +90,7 @@ private struct RepoTable: View {
             TableColumn("Repository", value: \.name) { row in
                 HStack(spacing: 8) {
                     StatusDot(row: row)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(row.name).fontWeight(.medium).lineLimit(1)
-                        if !row.tags.isEmpty {
-                            Text(row.tags.joined(separator: " · ")).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                    }
+                    Text(row.name).fontWeight(.medium).lineLimit(1)
                 }
                 .help(row.path)
             }
@@ -110,33 +102,29 @@ private struct RepoTable: View {
             .width(min: 70, ideal: 100)
 
             TableColumn("Upstream", value: \.behindCount) { row in
-                Text(row.upstreamLabel).monospacedDigit()
+                Text(row.upstreamLabel).monospacedDigit().lineLimit(1).truncationMode(.middle)
                     .foregroundStyle(row.upstreamGone ? .orange : row.isBehind ? .blue : .primary)
+                    .help(row.upstreamLabel)
             }
-            .width(min: 50, ideal: 64)
+            .width(min: 80, ideal: 150)
 
-            TableColumn("Remotes vs default") { row in
+            TableColumn("Remote") { row in
                 Text(row.remotesLabel).monospacedDigit().lineLimit(1)
                     .foregroundStyle(row.hasError ? .red : .primary)
-                    .help(row.remotesLabel)
+                    .help(row.remotesHelp)
             }
-            .width(min: 110, ideal: 190)
+            .width(min: 90, ideal: 150)
 
             TableColumn("Working Tree") { row in
-                Text(row.changesLabel).monospacedDigit().lineLimit(1)
+                Text(row.workingTreeLabel)
                     .foregroundStyle(row.hasConflict ? .orange : row.isDirty ? .primary : .secondary)
             }
-            .width(min: 60, ideal: 100)
+            .width(min: 60, ideal: 80)
 
-            TableColumn("Fetched", value: \.lastFetchSortKey) { row in
+            TableColumn("Last Fetched", value: \.lastFetchSortKey) { row in
                 Text(relativeAge(row.lastFetchAt)).monospacedDigit().foregroundStyle(.secondary)
             }
-            .width(min: 44, ideal: 52)
-
-            TableColumn("Policy") { row in
-                Image(systemName: row.policy.symbol).foregroundStyle(.secondary).help(row.policy.label)
-            }
-            .width(40)
+            .width(min: 60, ideal: 80)
         }
         .contextMenu(forSelectionType: RepoRow.ID.self) { ids in
             if let id = ids.first, let row = monitor.rows.first(where: { $0.id == id }) {
@@ -177,6 +165,6 @@ struct RepoActionsMenu: View {
             ForEach(SyncPolicy.allCases, id: \.self) { Label($0.label, systemImage: $0.symbol).tag($0) }
         }
         Divider()
-        Button("Remove from Repo Monitor", role: .destructive) { monitor.remove(row.id) }
+        Button("Remove from \(AppIdentity.name)", role: .destructive) { monitor.remove(row.id) }
     }
 }

@@ -20,13 +20,12 @@ System Settings › Privacy & Security, or run
 - **Menu bar:** counts repositories that need attention: behind, conflicted,
   upstream gone, or failing to fetch. The popover shows Attention, Behind and
   Uncommitted, plus **Sync All**.
-- **Window:** one sortable table. Compare HEAD with each remote's default
-  branch (`origin ✓  upstream ↑46 ↓313`), see working tree changes (`●`
-  staged, `✚` modified, `?` untracked, `⚠` conflicts, `◫` submodules, `≡`
-  stashes), last fetch and policy. Filter by status, or search by name, path,
-  branch or tag.
+- **Window:** one sortable table: branch, upstream (`origin/main ↓4`), HEAD
+  against each remote's default branch (`origin ✓  upstream ↑46 ↓313`; hover
+  for details), clean or dirty, and last fetched. Filter by status, or
+  search by name, path or branch.
 - **Inspector:** remote status and fetch errors, incoming and outgoing
-  commits, worktrees, submodules, policy, tags and sync history.
+  commits, worktrees, submodules, policy and sync history.
 - **Actions:** Sync, Open in Terminal, Open in Editor, Show in
   Finder, Copy Path, Open Remote in Browser. Double-click a row to open it in
   your terminal.
@@ -86,7 +85,7 @@ Only each repo's `path` is required:
 ```json
 {
   "repos": [
-    { "path": "~/src/linux", "policy": "autoSync", "tags": ["Reference"] },
+    { "path": "~/src/linux", "policy": "autoSync" },
     { "path": "~/wkspc/repo-monitor" }
   ],
   "settings": {
@@ -114,8 +113,12 @@ Only each repo's `path` is required:
 
 ```sh
 xcodebuild -project repo-monitor.xcodeproj -scheme repo-monitor -derivedDataPath tmp/DerivedData build
-open "tmp/DerivedData/Build/Products/Debug/Repo Monitor.app"
+open "tmp/DerivedData/Build/Products/Debug/Repo Monitor Dev.app"
 ```
+
+Debug builds are **Repo Monitor Dev** (`com.emmaneugene.repo-monitor.dev`), with
+their own config in `~/Library/Application Support/repo-monitor-dev`, so they run
+beside an installed release.
 
 Copy `Repo Monitor.app` to `/Applications` before turning on Launch at Login; the
 login item uses the app's current path.

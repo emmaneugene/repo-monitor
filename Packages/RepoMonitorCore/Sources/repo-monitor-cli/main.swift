@@ -106,7 +106,6 @@ emit(Output(git: environment, repos: reports))
 struct MonitorRow: Encodable {
     let path: String
     let policy: SyncPolicy
-    let tags: [String]
     let branch: String?
     let behind: Int
     let dirty: Bool
@@ -137,7 +136,7 @@ func runMonitor(directory: URL, seconds: Int, scheduledPass: Bool) async {
         rows: monitor.rows.map { row in
             var branch: String?
             if case .branch(let name, _)? = row.workingTree?.head { branch = name }
-            return MonitorRow(path: row.path, policy: row.policy, tags: row.tags, branch: branch,
+            return MonitorRow(path: row.path, policy: row.policy, branch: branch,
                               behind: row.behindCount, dirty: row.isDirty, error: row.hasError,
                               untracked: row.workingTree?.changes.untracked, fetched: row.lastFetch != nil,
                               sync: row.lastSync?.steps.map(\.step))

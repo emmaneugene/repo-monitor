@@ -295,7 +295,7 @@ cat >"$support/config.json" <<EOF
   "repos": [
     { "path": "$mon/a", "policy": "autoSync" },
     { "path": "$mon/b" },
-    { "path": "$mon/c", "policy": "manual", "tags": ["Pinned"] }
+    { "path": "$mon/c", "policy": "manual" }
   ]
 }
 EOF
@@ -315,7 +315,6 @@ mcheck a "auto-sync: fetched and fast-forwarded" '.fetched and .behind == 0 and 
 mcheck b "default policy is auto-fetch: fetched, left behind" '.fetched and .behind == 1 and .sync == null and .policy == "autoFetch"'
 mcheck c "manual: not fetched" '.fetched == false and .policy == "manual"'
 mcheck c "file event refreshed status (untracked file appeared)" '.untracked == 1 and .dirty'
-mcheck c "tags from config" '.tags == ["Pinned"]'
 if jq -e '[.log[] | select(.action == "fastForward" and .level == "info")] | length == 1' "$out/monitor.json" >/dev/null; then
     echo "PASS  monitor: sync log records the fast-forward"; pass=$((pass + 1))
 else

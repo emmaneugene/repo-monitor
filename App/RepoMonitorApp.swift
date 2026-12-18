@@ -2,6 +2,19 @@ import AppKit
 import RepoMonitorCore
 import SwiftUI
 
+/// Debug builds run beside an installed release, so they have their own bundle ID
+/// and name (set in the Xcode project) and their own config folder.
+enum AppIdentity {
+    static let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Repo Monitor"
+    #if DEBUG
+    static let supportFolder = "repo-monitor-dev"
+    static let isDevelopment = true
+    #else
+    static let supportFolder = "repo-monitor"
+    static let isDevelopment = false
+    #endif
+}
+
 @main
 struct RepoMonitorApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
@@ -16,7 +29,7 @@ struct RepoMonitorApp: App {
         }
         .menuBarExtraStyle(.window)
 
-        Window("Repo Monitor", id: MainWindow.id) {
+        Window(AppIdentity.name, id: MainWindow.id) {
             MainWindow()
                 .environment(delegate.monitor)
                 .environment(delegate.navigation)
@@ -57,6 +70,7 @@ struct MenuBarLabel: View {
             } else {
                 Image(systemName: "arrow.triangle.branch")
             }
+            if AppIdentity.isDevelopment { Text("dev") }
         }
         .task { delegate.openMainWindow = { openWindow(id: MainWindow.id) } }
     }
@@ -64,7 +78,7 @@ struct MenuBarLabel: View {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let monitor = Monitor()
+    let monitor = Monitor(directory: ConfigStore.defaultDirectory(folder: AppIdentity.supportFolder))
     let navigation = Navigation()
     /// Set by the menu bar label, which exists even when every window is closed.
     var openMainWindow: (() -> Void)?

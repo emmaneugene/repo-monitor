@@ -180,11 +180,6 @@ public final class Monitor {
         updateRepo(id) { $0.policy = policy }
     }
 
-    public func setTags(_ tags: [String], for id: String) {
-        let cleaned = Set(tags.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
-        updateRepo(id) { $0.tags = cleaned.sorted() }
-    }
-
     public func updateSettings(_ change: (inout AppSettings) -> Void) {
         mutateConfig { change(&$0.settings) }
     }
@@ -204,9 +199,8 @@ public final class Monitor {
         rows = config.repos.compactMap { repo -> RepoRow? in
             let path = expandPath(repo.path)
             guard seen.insert(path).inserted else { return nil }
-            var row = existing[path] ?? RepoRow(id: path, policy: repo.policy, tags: repo.tags)
+            var row = existing[path] ?? RepoRow(id: path, policy: repo.policy)
             row.policy = repo.policy
-            row.tags = repo.tags
             return row
         }.sorted { ($0.name.lowercased(), $0.id) < ($1.name.lowercased(), $1.id) }
         updateWatchedPaths()
