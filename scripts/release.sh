@@ -46,7 +46,7 @@ cask "repo-monitor" do
   desc "Menu bar app that monitors local Git repositories against their remotes"
   homepage "https://github.com/$repo"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "Repo Monitor.app"
 
